@@ -1,8 +1,10 @@
 FRONTEND_DIR = ./web/default
 FRONTEND_CLASSIC_DIR = ./web/classic
+FRONTEND_ZR_DIR = ./web/zr
 BACKEND_DIR = .
 DEV_FRONTEND_DEFAULT_PORT ?= 5173
 DEV_FRONTEND_CLASSIC_PORT ?= 5174
+DEV_FRONTEND_ZR_PORT ?= 5175
 DEV_COMPOSE_FILE = docker-compose.dev.yml
 DEV_POSTGRES_SERVICE = postgres
 DEV_BACKEND_SERVICE = new-api
@@ -10,7 +12,7 @@ DEV_POSTGRES_DB = new-api
 DEV_POSTGRES_USER = root
 DEV_SQLITE_PATH ?= one-api.db
 
-.PHONY: all build-frontend build-frontend-classic build-all-frontends start-backend dev dev-api dev-api-rebuild dev-web dev-web-classic reset-setup
+.PHONY: all build-frontend build-frontend-classic build-frontend-zr build-all-frontends start-backend dev dev-api dev-api-rebuild dev-web dev-web-classic dev-web-zr reset-setup
 
 all: build-all-frontends start-backend
 
@@ -24,7 +26,12 @@ build-frontend-classic:
 	@cd ./web && bun install --frozen-lockfile
 	@cd $(FRONTEND_CLASSIC_DIR) && VITE_REACT_APP_VERSION=$(cat ../../VERSION) bun run build
 
-build-all-frontends: build-frontend build-frontend-classic
+build-frontend-zr:
+	@echo "Building zr frontend..."
+	@cd ./web && bun install --frozen-lockfile
+	@cd $(FRONTEND_ZR_DIR) && DISABLE_ESLINT_PLUGIN='true' VITE_REACT_APP_VERSION=$(cat ../../VERSION) bun run build
+
+build-all-frontends: build-frontend build-frontend-classic build-frontend-zr
 
 start-backend:
 	@echo "Starting backend dev server..."
@@ -68,6 +75,12 @@ dev-web-classic:
 	@echo "Starting classic frontend dev server..."
 	@cd ./web && bun install
 	@cd $(FRONTEND_CLASSIC_DIR) && bun run dev -- --host 0.0.0.0 --port $(DEV_FRONTEND_CLASSIC_PORT)
+
+dev-web-zr:
+	@echo "Starting zr frontend dev server..."
+	@echo "ZR frontend: http://localhost:$(DEV_FRONTEND_ZR_PORT)"
+	@cd ./web && bun install
+	@cd $(FRONTEND_ZR_DIR) && bun run dev -- --host 0.0.0.0 --port $(DEV_FRONTEND_ZR_PORT)
 
 dev: dev-api dev-web
 
